@@ -1,0 +1,32 @@
+name: To TEST AWS OIDC
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+        branches:
+            - test3
+        types: 
+          - closed
+        
+permissions:
+    id-token: write
+    contents: read
+
+jobs:
+    test-oidc:
+      name: Test-OIDC
+      runs-on: ubuntu-latest
+    
+      steps:
+        - name: Checkout Repository
+          uses: actions/checkout@v3
+
+        - name: Configure AWS Credentials
+          uses: aws-actions/configure-aws-credentials@v4
+          with:
+            role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+            region: ${{ secrets. AWS_REGION }}
+
+        - name: verify OIDC Authentication
+          run: aws sts-get-caller-identity
